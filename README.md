@@ -1,143 +1,179 @@
+![Flutter SDK Docker Image: build Flutter apps for Android in any CI or on your own machine](docs/images/social-preview.png)
+
 # Docker image for Flutter SDK
 
-Docker image to build a Flutter app `*.apk` for Android. The latest image contains always the latest stable version of the Flutter SDK: https://flutter.dev/docs/development/tools/sdk/releases?tab=linux
+[![Build](https://github.com/MobileDevOps/flutter-sdk-image/actions/workflows/staging.yaml/badge.svg)](https://github.com/MobileDevOps/flutter-sdk-image/actions/workflows/staging.yaml)
+[![Docker image version](https://img.shields.io/docker/v/mobiledevops/flutter-sdk-image?sort=semver&label=version)](https://hub.docker.com/r/mobiledevops/flutter-sdk-image/tags)
+[![Docker pulls](https://img.shields.io/docker/pulls/mobiledevops/flutter-sdk-image)](https://hub.docker.com/r/mobiledevops/flutter-sdk-image)
+[![License: MIT](https://img.shields.io/github/license/MobileDevOps/flutter-sdk-image)](LICENSE)
 
-Currently:
+Docker image with the Flutter SDK, the Android SDK, OpenJDK and Gradle, ready to build Flutter apps for Android on your machine or in your CI pipeline.
 
-| Version  | Ref | Release Date |
-|---|---|---|
-| 3.44.4 | ad70ec4 | 24.06.2026 |
+## Quick start
 
-## Releases
+Run this in the root folder of your Flutter project:
 
-| Tag | Flutter Version | Flutter Channel |
-|---|---|---|
-| 3.44.4 | 3.44.4 | stable |
-| 3.19.4 | 3.19.4 | stable |
-| 3.16.4 | 3.16.4 | stable|
-| 3.16.3 | 3.16.3 | stable|
-| 3.10.3 | 3.10.3 | stable |
-| 3.10.2 | 3.10.2 | stable |
-| 3.10.1 | 3.10.1 | stable |
-| 3.10.0 | 3.10.0 | stable |
-| 3.7.12 | 3.7.12 | stable |
-| 3.7.11 | 3.7.11 | stable |
-| 3.7.10 | 3.7.10 | stable |
-| 3.7.9 | 3.7.9 | stable |
-| 3.7.8 | 3.7.8 | stable |
-| 3.7.7 | 3.7.7 | stable |
-| 2.0.1 | 2.0.1 | stable |
-| 1.22.5 | 1.22.5 | stable |
-| 1.22.4 | 1.22.4 | stable |
-| 1.22.3 | 1.22.3 | stable |
-| 1.22.2 | 1.22.2 | stable |
-| 1.22.1 | 1.22.1 | stable |
-| 1.22.0 | 1.22.0 | stable |
-| 1.20.4 | 1.20.4 | stable |
-| 1.20.3 | 1.20.3 | stable |
-| 1.20.2 | 1.20.2 | stable |
-| 1.20.1 | 1.20.1 | stable |
-| 1.20.0 | 1.20.0 | stable |
-| 1.17.5 | 1.17.5 | stable |
-| 1.17.4 | 1.17.4 | stable |
-| 1.17.3 | 1.17.3 | stable |
-| 1.17.2 | 1.17.2 | stable |
-| 1.17.1 | 1.17.1 | stable |
-| 1.17.0 | 1.17.0 | stable |
-| v1.12.13-hotfix.9 | v1.12.13+hotfix.9 | stable |
-| v1.12.13-hotfix.8 | v1.12.13+hotfix.8 | stable |
-| v1.12.13-hotfix.7 | v1.12.13+hotfix.7 | stable |
-| v1.12.13-hotfix.5 | v1.12.13+hotfix.5 | stable |
-| v1.9.1-hotfix.6 | v1.9.1+hotfix.6 | stable |
-| v1.9.1-hotfix.5 | v1.9.1+hotfix.5 | stable |
-| v1.9.1-hotfix.4 | v1.9.1+hotfix.4 | stable |
-| v1.9.1-hotfix.2 | v1.9.1+hotfix.2 | stable |
-| v1.7.8-hotfix.4 | v1.7.8+hotfix.4 | stable |
+```sh
+docker run --rm -v "$PWD:/home/mobiledevops/app" \
+  mobiledevops/flutter-sdk-image:3.50.3 \
+  flutter build apk
+```
 
-## Usage
+The build output is in your project folder, for example in `build/app/outputs/flutter-apk`. The container runs as `root`, so on a Linux host the created files belong to `root`.
 
-The image can be used on different cloud build services or own hosted pipeline solutions like Travis CI, CircleCI or GitLab CI/CD.
+## What's inside
+
+| Component | Version |
+|---|---|
+| Flutter | 3.50.3 (stable channel) |
+| Dart | 3.14.3 |
+| Android NDK | 28.2.13676358 |
+| Android SDK Build Tools | 37.0.0, 36.1.0, 36.0.0 |
+| Base image | [mobiledevops/android-sdk-image:37.0.0](https://github.com/MobileDevOps/android-sdk-image) |
+
+The base image adds Ubuntu 26.04 LTS, OpenJDK 25 (default) and 21, Gradle 9.9.4 and the Android SDK platforms 37.2, 37.0, 36.1 and 36. Its [README](https://github.com/MobileDevOps/android-sdk-image#whats-inside) lists all components.
+
+The image builds Android apps only: Flutter's web and Linux desktop targets are turned off, and Flutter analytics are disabled.
+
+### Tags
+
+[Image tags](https://hub.docker.com/r/mobiledevops/flutter-sdk-image/tags) follow the included [Flutter version](https://docs.flutter.dev/release/archive). `latest` points to the most recent release. Use a fixed version in your CI, so that a new release doesn't change your build.
+
+## Use it in your CI
+
+### GitHub Actions
+
+```yaml
+# .github/workflows/build.yaml
+name: Build
+
+on: push
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: mobiledevops/flutter-sdk-image:3.50.3
+    steps:
+      - uses: actions/checkout@v7
+      - run: flutter build apk
+```
+
+[Running jobs in a container](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/run-jobs-in-a-container)
+
+### GitLab CI/CD
+
+```yaml
+# .gitlab-ci.yml
+image: mobiledevops/flutter-sdk-image:3.50.3
+
+stages:
+  - build
+
+release_build:
+  stage: build
+  script:
+    - flutter build apk
+```
+
+[Docker executor](https://docs.gitlab.com/runner/executors/docker/) · [Example project](https://gitlab.com/mobiledevops/flutter-ci-demo)
 
 ### CircleCI
 
-CircleCI supports the direct specification of a Docker image and checks out the source code in it: https://circleci.com/docs/2.0/circleci-images/
-
-Therefore you execute your CI script directly in the container.
-
-Example:
-
-```
+```yaml
 # .circleci/config.yml
 version: 2.1
+
 jobs:
   build:
-    docker: 
-      - image: mobiledevops/flutter-sdk-image:3.44.4
+    docker:
+      - image: mobiledevops/flutter-sdk-image:3.50.3
     steps:
       - checkout
       - run:
-          name: Flutter Build
+          name: Flutter build
           command: flutter build apk
+
+workflows:
+  build:
+    jobs:
+      - build
 ```
 
-Example Project: https://github.com/mobiledevops/flutter-ci-demo
+[Docker execution environment](https://circleci.com/docs/guides/execution-managed/using-docker/) · [Example project](https://github.com/mobiledevops/flutter-ci-demo)
 
-### Travis CI 
+### Travis CI
 
-To use a Docker container on Travis CI, you have to pull, run and execute it manually because Travis CI has no Docker executor: https://docs.travis-ci.com/user/docker/
+Travis CI can't run a job directly in a Docker image, so start the container yourself:
 
-And to prevent to do a new checkout of the source code in the Docker image, you can copy the code into the container via `tar` (see https://docs.docker.com/engine/reference/commandline/cp/).
-To execute your CI script, use `docker exec` with the container name.
-
-Example:
-
-```
+```yaml
 # .travis.yml
-dist: bionic
-
 services:
   - docker
 
-env:
-  - DOCKER_IMAGE=mobiledevops/flutter-sdk-image:3.44.4
-
-before_install:
-  - docker pull $DOCKER_IMAGE
-  - docker run --name android_ci -t -d $DOCKER_IMAGE /bin/sh
-  - tar Ccf . - . | docker exec -i android_ci tar Cxf /home/mobiledevops/app -
-
 script:
-  - docker exec android_ci flutter build apk
-```
-Example Project: https://github.com/mobiledevops/flutter-ci-demo
-
-### GitLab CI
-
-GitLab CI/CD supports to run jobs on provided Docker images: https://docs.gitlab.com/runner/executors/docker.html
-
-Therefore you execute your CI script directly in the container.
-
-Example:
-
-```
-# .gitlab-ci.yml
-image: mobiledevops/flutter-sdk-image:3.44.4
-
-stages:
-    - build
-
-release_build:
-    stage: build
-    tags:
-      - shared
-    script:
-        - flutter build apk
+  - docker run --rm -v "$PWD:/home/mobiledevops/app" mobiledevops/flutter-sdk-image:3.50.3 flutter build apk
 ```
 
-Example Project: https://gitlab.com/mobiledevops/flutter-ci-demo
+[Docker on Travis CI](https://docs.travis-ci.com/user/docker/) · [Example project](https://github.com/mobiledevops/flutter-ci-demo)
 
----
+## Choose the Java version
 
-[Contributing](.github/CONTRIBUTING.md)
+The Gradle version in your `android/gradle/wrapper/gradle-wrapper.properties` determines the Java version you need:
 
-[Code of Conduct](.github/CODE_OF_CONDUCT.md)
+| Gradle wrapper | Java | What to do |
+|---|---|---|
+| 9.1 or newer | 25 | Nothing, this is the default |
+| 8.5 to 9.0 | 21 | Set `JAVA_HOME=/usr/lib/jvm/jdk-21` |
+
+For example, with `docker run`:
+
+```sh
+docker run --rm -e JAVA_HOME=/usr/lib/jvm/jdk-21 \
+  -v "$PWD:/home/mobiledevops/app" \
+  mobiledevops/flutter-sdk-image:3.50.3 \
+  flutter build apk
+```
+
+## Add more SDK packages
+
+The image contains the NDK and Build Tools versions that new Flutter apps use. The SDK licenses are already accepted, so the Android Gradle Plugin downloads other versions your app needs during the build.
+
+To avoid the download in every build, create your own image:
+
+```dockerfile
+FROM mobiledevops/flutter-sdk-image:3.50.3
+
+RUN sdkmanager "ndk;29.0.14206865" "platforms;android-35"
+```
+
+`sdkmanager --list` shows all available packages.
+
+## Run it on arm64
+
+The image is available for `linux/amd64` and `linux/arm64`. Docker selects the right one for your machine.
+
+Google publishes some Linux tools only for x86_64: the `gen_snapshot` of Flutter, which compiles the Dart code of profile and release builds, and the Android SDK tools `aidl`, `zipalign` and `adb`. The arm64 image contains these tools and their libraries, but your host has to emulate x86_64:
+
+- **Docker Desktop:** works by default.
+- **Linux on arm64:** install the emulation once with
+
+  ```sh
+  docker run --privileged --rm tonistiigi/binfmt --install amd64
+  ```
+
+## Development
+
+| Command | Description |
+|---|---|
+| `make build` | Builds the image for your machine |
+| `make test` | Builds the image and uses it to create and build a [sample app](test/run.sh) |
+| `make run` | Opens a shell in the image |
+| `make social-preview` | Renders the [image](docs/images/social-preview.html) at the top of this page with Google Chrome |
+
+Every pull request builds and tests the image on amd64 and arm64. Pushing a Git tag publishes the image to Docker Hub.
+
+Contributions are welcome. Please read the [contributing guide](.github/CONTRIBUTING.md) and the [code of conduct](.github/CODE_OF_CONDUCT.md) first.
+
+## License
+
+[MIT](LICENSE)
